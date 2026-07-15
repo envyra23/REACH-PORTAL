@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REACH© / PORTAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+    :root {
+        --padding-global: 6vw;
+        --ease-inercial: cubic-bezier(0.15, 0.95, 0.45, 1);
+        --transition-modo-cine: 0.9s var(--ease-inercial);
+        --color-accent: #fff;
+        --up: #b9ffb0;
+        --down: #ffb0b0;
+        --nav-h: 74px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scrollbar-width: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #000;
+        background-image:
+            radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 32%),
+            radial-gradient(circle at 78% 12%, rgba(255,255,255,0.05), transparent 26%),
+            linear-gradient(135deg, #040404 0%, #000 42%, #090909 100%);
+        color: #fff;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        cursor: default;
+    }
+
+    a { color: inherit; }
+    button { cursor: pointer; }
+
+    /* ---------- INTRO / LOGO SEQUENCE ---------- */
+    #intro-loader {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 1s var(--ease-inercial), visibility 1s;
+    }
+    #intro-loader .intro-logo {
+        font-size: clamp(48px, 9vw, 110px);
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        text-transform: uppercase;
+        overflow: hidden;
+        line-height: 1;
+    }
+    #intro-loader .intro-logo span {
+        display: block;
+        transform: translateY(110%);
+        animation: revealUp 0.9s var(--ease-inercial) forwards 0.15s;
+    }
+    #intro-loader .intro-tag {
+        margin-top: 18px;
+        font-size: 10px;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        opacity: 0;
+        animation: fadeIn 0.8s ease forwards 0.7s;
+    }
+    #intro-loader .intro-progress {
+        margin-top: 46px;
+        width: min(220px, 60vw);
+        height: 1px;
+        background: rgba(255,255,255,0.12);
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        animation: fadeIn 0.8s ease forwards 0.9s;
+    }
+    #intro-loader .intro-progress-fill {
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 0%;
+        background: #fff;
+    }
+    #intro-loader .intro-pct {
+        margin-top: 16px;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        opacity: 0;
+        animation: fadeIn 0.8s ease forwards 0.9s;
+        font-variant-numeric: tabular-nums;
+    }
+    .loader-hidden { opacity: 0; visibility: hidden; }
+
+    @keyframes revealUp { to { transform: translateY(0); } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes fadeInReveal { to { opacity: 1; transform: translateY(0); } }
+
+    /* ---------- SCROLL PROGRESS ---------- */
+    .scroll-progress {
+        position: fixed;
+        top: 0; left: 0;
+        height: 2px;
+        width: 100%;
+        background: #fff;
+        transform: scaleX(0);
+        transform-origin: left;
+        z-index: 500;
+        opacity: 0.85;
+    }
+
+    /* ---------- FIXED NAV ---------- */
+    .site-nav {
+        position: fixed;
+        top: 0; left: 0; width: 100%;
+        z-index: 400;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        height: var(--nav-h);
+        padding: 0 var(--padding-global);
+        font-size: 10px;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        background: transparent;
+        border-bottom: 1px solid transparent;
+        transition: background 0.6s var(--ease-inercial), border-color 0.6s var(--ease-inercial), backdrop-filter 0.6s var(--ease-inercial);
+        opacity: 0;
+    }
+    .site-nav.is-ready { animation: fadeIn 0.8s ease forwards; }
+    .site-nav.is-scrolled {
+        background: rgba(0,0,0,0.55);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        border-color: rgba(255,255,255,0.08);
+    }
+
+    .header-brand { font-weight: 800; text-align: center; font-size: 12px; }
+    .header-actions { text-align: right; }
+    .header-actions a {
+        text-decoration: none;
+        margin-left: 20px;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+        border-bottom: 1px solid transparent;
+    }
+    .header-actions a:hover { opacity: 1; border-bottom: 1px solid #fff; }
+    .header-time { opacity: 0.5; }
+
+    /* ---------- SCROLL CONTENT (motor de scroll inercial) ---------- */
+    #scroll-content {
+        position: relative;
+        z-index: 2;
+        will-change: transform;
+        padding-top: var(--nav-h);
+    }
+
+    /* ---------- SUB-NAV STICKY (estilo Apple specs bar) ---------- */
+    .sub-nav {
+        position: sticky;
+        top: var(--nav-h);
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 16px var(--padding-global);
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sub-nav-links {
+        display: flex;
+        gap: 26px;
+        flex-wrap: wrap;
+    }
+    .sub-nav-links a {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-decoration: none;
+        opacity: 0.5;
+        position: relative;
+        padding-bottom: 4px;
+        transition: opacity 0.3s ease;
+    }
+    .sub-nav-links a::after {
+        content: "";
+        position: absolute;
+        left: 0; bottom: 0;
+        width: 0%; height: 1px;
+        background: #fff;
+        transition: width 0.4s var(--ease-inercial);
+    }
+    .sub-nav-links a:hover { opacity: 1; }
+    .sub-nav-links a:hover::after { width: 100%; }
+
+    .month-picker {
+        display: inline-flex;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 999px;
+        padding: 4px;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+    .month-choice {
+        border: 0;
+        background: transparent;
+        color: rgba(255,255,255,0.5);
+        font: inherit;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 10px 18px;
+        border-radius: 999px;
+        transition: background 0.4s var(--ease-inercial), color 0.4s ease, transform 0.2s ease;
+    }
+    .month-choice.is-active { background: #fff; color: #000; }
+    .month-choice:hover:not(.is-active) { color: #fff; }
+    .month-choice:active { transform: scale(0.94); }
+
+    /* ---------- HERO ---------- */
+    .portal-hero { padding: 9vh var(--padding-global) 5vh; }
+
+    .portal-kicker {
+        font-size: 10px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        opacity: 0;
+        margin-bottom: 22px;
+        display: block;
+        transform: translateY(14px);
+        animation: fadeInReveal 1s var(--ease-inercial) forwards 0.2s;
+    }
+
+    .portal-hero h1 {
+        font-size: clamp(32px, 6vw, 76px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+        line-height: 1;
+        max-width: 720px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInReveal 1.1s var(--ease-inercial) forwards 0.32s;
+    }
+
+    .client-tag {
+        font-size: 12px;
+        letter-spacing: 0.05em;
+        opacity: 0;
+        font-weight: 300;
+        margin-top: 18px;
+        max-width: 520px;
+        line-height: 1.6;
+        transform: translateY(20px);
+        animation: fadeInReveal 1.1s var(--ease-inercial) forwards 0.46s;
+    }
+    .client-tag { }
+    @keyframes fadeInRevealOp { to { opacity: 0.55; transform: translateY(0); } }
+    .client-tag { animation-name: fadeInRevealOp; }
+
+    .portal-hero-foot {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        gap: 40px;
+        flex-wrap: wrap;
+        opacity: 0;
+        animation: fadeIn 1s ease forwards 0.7s;
+    }
+    .portal-hero-foot div span {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        opacity: 0.4;
+        margin-bottom: 8px;
+    }
+    .portal-hero-foot div b { font-size: 15px; font-weight: 400; }
+
+    /* ---------- GENERIC SECTION ---------- */
+    .portal-section {
+        padding: 10vh var(--padding-global);
+        position: relative;
+        opacity: 0;
+        transform: translateY(26px);
+        transition: opacity 0.9s var(--ease-inercial), transform 0.9s var(--ease-inercial);
+    }
+    .portal-section.is-visible { opacity: 1; transform: translateY(0); }
+
+    .section-label {
+        font-size: 10px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        opacity: 0.4;
+        margin-bottom: 30px;
+        display: block;
+        font-weight: 400;
+    }
+
+    .section-heading {
+        font-size: clamp(26px, 4vw, 46px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+        margin-bottom: 50px;
+        line-height: 1.05;
+    }
+
+    /* ---------- SPOTLIGHT (glow que sigue el cursor) ---------- */
+    .spotlight { position: relative; isolation: isolate; }
+    .spotlight::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.07), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .spotlight:hover::before { opacity: 1; }
+
+    /* ---------- KPI GRID ---------- */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .kpi-card {
+        background: #000;
+        padding: 40px 30px;
+        transition: background 0.5s var(--ease-inercial), transform 0.5s var(--ease-inercial);
+    }
+    .kpi-card:hover { background: #080808; transform: translateY(-3px); }
+
+    .kpi-label {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        opacity: 0.45;
+        margin-bottom: 22px;
+        display: block;
+        position: relative; z-index: 1;
+    }
+
+    .kpi-value {
+        font-size: clamp(28px, 4vw, 42px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        display: block;
+        margin-bottom: 12px;
+        position: relative; z-index: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-delta {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        font-weight: 400;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        opacity: 0.8;
+        position: relative; z-index: 1;
+    }
+    .kpi-delta.up { color: var(--up); }
+    .kpi-delta.down { color: var(--down); }
+
+    /* ---------- CHART ---------- */
+    .chart-wrap {
+        border: 1px solid rgba(255,255,255,0.08);
+        padding: 5vh var(--padding-global) 4vh;
+        position: relative;
+        overflow: hidden;
+    }
+    .chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; position: relative; z-index: 1; }
+    .chart-line {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 1.6;
+        stroke-dasharray: 900;
+        stroke-dashoffset: 900;
+        transition: stroke-dashoffset 1.6s var(--ease-inercial);
+    }
+    .portal-section.is-visible .chart-line { stroke-dashoffset: 0; }
+    .chart-area { fill: url(#chartGradient); opacity: 0; transition: opacity 1.2s ease 0.6s; }
+    .portal-section.is-visible .chart-area { opacity: 1; }
+    .chart-dot { fill: #000; stroke: #fff; stroke-width: 1.6; transition: r 0.3s ease; }
+    .chart-dot:hover { r: 6; }
+    .chart-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.4;
+        position: relative; z-index: 1;
+    }
+
+    /* ---------- PLATFORM GRID ---------- */
+    .platform-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--padding-global);
+    }
+    .platform-tile { border: 1px solid rgba(255,255,255,0.06); padding: 26px 22px; transition: transform 0.5s var(--ease-inercial), border-color 0.5s ease; }
+    .platform-tile:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.18); }
+
+    .platform-icon-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding-bottom: 14px;
+        margin-bottom: 22px;
+        position: relative; z-index: 1;
+    }
+    .platform-icon-row i { font-size: 18px; opacity: 0.8; }
+    .platform-icon-row span {
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        opacity: 0.35;
+    }
+
+    .platform-tile h3 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
+    .platform-tile .platform-sub { font-size: 11px; opacity: 0.45; letter-spacing: 0.04em; margin-bottom: 20px; position: relative; z-index: 1; }
+
+    .platform-metric-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.55;
+        padding: 10px 0;
+        border-top: 1px solid rgba(255,255,255,0.06);
+        position: relative; z-index: 1;
+    }
+    .platform-metric-row b { color: #fff; opacity: 1; font-weight: 400; }
+
+    /* ---------- TOP POSTS ---------- */
+    .post-row {
+        display: grid;
+        grid-template-columns: 90px 1fr auto;
+        gap: 30px;
+        align-items: center;
+        padding: 26px 24px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        transition: padding-left 0.5s var(--ease-inercial), background 0.5s ease;
+    }
+    .post-row:first-child { border-top: 1px solid rgba(255,255,255,0.1); }
+    .post-row:hover { padding-left: 34px; background: rgba(255,255,255,0.02); }
+
+    .post-rank { font-size: 11px; opacity: 0.35; letter-spacing: 0.1em; position: relative; z-index: 1; }
+    .post-info { position: relative; z-index: 1; }
+    .post-info .post-platform { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.4; margin-bottom: 8px; display: block; }
+    .post-info h4 { font-size: 16px; font-weight: 400; letter-spacing: 0.01em; max-width: 480px; }
+
+    .post-stats { display: flex; gap: 26px; text-align: right; position: relative; z-index: 1; }
+    .post-stats div { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.5; }
+    .post-stats div b { display: block; font-size: 15px; font-weight: 800; color: #fff; opacity: 1; letter-spacing: -0.01em; margin-bottom: 4px; }
+
+    /* ---------- INSIGHTS ---------- */
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--padding-global); }
+    .insights-list { list-style: none; }
+    .insights-list li {
+        padding: 22px 24px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        font-size: 14px;
+        font-weight: 300;
+        line-height: 1.6;
+        opacity: 0.85;
+        transition: padding-left 0.5s var(--ease-inercial);
+    }
+    .insights-list li:hover { padding-left: 30px; }
+    .insights-list li:first-child { border-top: 1px solid rgba(255,255,255,0.1); }
+    .insights-list span { display: block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.4; margin-bottom: 10px; position: relative; z-index: 1; }
+
+    /* ---------- CONTACT ACCORDION ---------- */
+    .contact-menu { width: min(680px, 100%); margin: 0 auto; text-align: left; border-top: 1px solid rgba(255,255,255,0.16); border-bottom: 1px solid rgba(255,255,255,0.16); }
+    .contact-toggle { width: 100%; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border: 0; background: transparent; color: #fff; font: inherit; padding: 0; text-align: left; }
+    .contact-toggle-text { font-size: clamp(16px, 1.8vw, 22px); font-weight: 300; letter-spacing: -0.02em; }
+    .contact-toggle-meta { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.44); white-space: nowrap; }
+    .contact-toggle-icon { position: relative; flex: 0 0 18px; width: 18px; height: 18px; color: rgba(255,255,255,0.7); transition: transform 0.55s var(--ease-inercial), color 0.35s ease; }
+    .contact-toggle-icon::before, .contact-toggle-icon::after { content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 1px; background: currentColor; transform: translate(-50%, -50%); }
+    .contact-toggle-icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform 0.55s var(--ease-inercial); }
+    .contact-menu.is-open .contact-toggle-icon { transform: rotate(180deg); color: #fff; }
+    .contact-menu.is-open .contact-toggle-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+    .contact-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.75s var(--ease-inercial); }
+    .contact-menu.is-open .contact-panel { grid-template-rows: 1fr; }
+    .contact-panel-inner { overflow: hidden; min-height: 0; padding-top: 26px; }
+    .contact-panel-inner .service-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .service-action, .service-email {
+        font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.2); padding: 14px 20px; transition: background 0.3s, color 0.3s, transform 0.2s ease;
+        display: inline-block;
+    }
+    .service-action:hover, .service-email:hover { background: #fff; color: #000; }
+    .service-action:active, .service-email:active { transform: scale(0.96); }
+
+    /* ---------- FOOTER ---------- */
+    .editorial-footer-nav {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 6vh var(--padding-global); font-size: 10px; letter-spacing: 0.15em;
+        text-transform: uppercase; opacity: 0.5; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .editorial-footer-nav .center-brand { font-weight: 800; font-size: 14px; letter-spacing: -0.02em; opacity: 1; }
+
+    @media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .platform-grid { grid-template-columns: repeat(2, 1fr); }
+        .insights-grid { grid-template-columns: 1fr; }
+        .post-row { grid-template-columns: 1fr; text-align: left; gap: 12px; }
+        .post-stats { justify-content: flex-start; text-align: left; }
+        .site-nav { grid-template-columns: 1fr; text-align: center; gap: 6px; height: auto; padding: 14px var(--padding-global); }
+        .header-actions { text-align: center; }
+        .header-time { display: none; }
+        #scroll-content { padding-top: 110px; }
+        .sub-nav { top: 110px; flex-direction: column; align-items: flex-start; }
+        .sub-nav-links { order: 2; }
+    }
+
+    /* ---------- CELULARES ---------- */
+    @media (max-width: 640px) {
+        a, button { -webkit-tap-highlight-color: transparent; }
+
+        .portal-hero { padding: 8vh var(--padding-global) 4vh; }
+        .portal-hero h1 { font-size: clamp(30px, 9vw, 44px); }
+        .client-tag { font-size: 13px; }
+
+        .portal-hero-foot {
+            gap: 22px 32px;
+            margin-top: 30px;
+            padding-top: 24px;
+        }
+        .portal-hero-foot div b { font-size: 14px; }
+
+        .sub-nav { padding: 12px var(--padding-global); gap: 14px; }
+        .sub-nav-links { gap: 16px 18px; width: 100%; }
+        .month-picker { width: 100%; }
+        .month-choice { flex: 1; padding: 11px 10px; }
+
+        .portal-section { padding: 7vh var(--padding-global); }
+        .section-heading { margin-bottom: 34px; }
+
+        .kpi-grid { grid-template-columns: 1fr; }
+        .kpi-card { padding: 26px 22px; }
+        .kpi-value { margin-bottom: 8px; }
+
+        .chart-wrap { padding: 4vh 5vw 3.5vh; }
+        .chart-labels { font-size: 9px; }
+
+        .platform-grid { grid-template-columns: 1fr; gap: 12px; }
+        .platform-tile { padding: 24px 22px; }
+        .platform-tile h3 { font-size: 28px; }
+
+        .post-row { padding: 22px 4px; gap: 10px; }
+        .post-info h4 { font-size: 14px; max-width: 100%; }
+        .post-stats { gap: 20px; flex-wrap: wrap; row-gap: 10px; }
+
+        .insights-list li { padding: 20px 4px; font-size: 13px; }
+
+        .contact-toggle { min-height: auto; padding: 18px 0; gap: 14px; }
+        .contact-toggle-text { font-size: 16px; }
+        .contact-toggle-meta { display: none; }
+        .service-actions { width: 100%; }
+        .service-action, .service-email {
+            flex: 1 1 auto;
+            text-align: center;
+            padding: 15px 16px;
+        }
+
+        .editorial-footer-nav {
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+            padding: 6vh var(--padding-global);
+        }
+    }
+
+    @media (max-width: 380px) {
+        .portal-hero h1 { font-size: 28px; }
+        .portal-hero-foot { flex-direction: column; gap: 18px; }
+        .kpi-value { font-size: 30px; }
+        .sub-nav-links { justify-content: center; }
+        .sub-nav-links a { font-size: 9px; }
+    }
+</style>
+</head>
+<body>
+
+<div id="intro-loader">
+    <div class="intro-logo"><span>REACH©</span></div>
+    <div class="intro-tag">PORTAL DE CLIENTE</div>
+    <div class="intro-progress"><div class="intro-progress-fill" id="intro-fill"></div></div>
+    <div class="intro-pct" id="intro-pct">0%</div>
+</div>
+
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<nav class="site-nav" id="site-nav">
+    <div class="header-time" id="gmt-time">--:-- GMT</div>
+    <div class="header-brand">REACH© / PORTAL</div>
+    <div class="header-actions">
+        <a href="index.html">SITIO</a>
+        <a href="#contacto" data-anchor>CONTACTO</a>
+    </div>
+</nav>
+
+<div id="scroll-content">
+
+    <section class="portal-hero">
+        <span class="portal-kicker">CLIENT DASHBOARD / 01 · SEED</span>
+        <h1>Informe de<br>rendimiento</h1>
+        <p class="client-tag">Envyra Reach — resumen mensual de redes sociales. Alcance, interacción y crecimiento consolidados en un solo lugar.</p>
+        <div class="portal-hero-foot">
+            <div><span>Cliente</span><b>Envyra Reach</b></div>
+            <div><span>Período activo</span><b id="hero-period">Julio 2026</b></div>
+            <div><span>Última actualización</span><b>Hoy</b></div>
+        </div>
+    </section>
+
+    <div class="sub-nav">
+        <div class="sub-nav-links">
+            <a href="#resumen" data-anchor>Resumen</a>
+            <a href="#crecimiento" data-anchor>Crecimiento</a>
+            <a href="#plataformas" data-anchor>Plataformas</a>
+            <a href="#topcontent" data-anchor>Top Content</a>
+            <a href="#informe" data-anchor>Lectura</a>
+        </div>
+        <div class="month-picker" id="month-picker">
+            <button class="month-choice" type="button" data-month="junio">JUN 2026</button>
+            <button class="month-choice is-active" type="button" data-month="julio">JUL 2026</button>
+        </div>
+    </div>
+
+    <section class="portal-section" data-reveal id="resumen">
+        <span class="section-label">02 / KPI</span>
+        <div class="kpi-grid">
+            <div class="kpi-card spotlight">
+                <span class="kpi-label">Alcance total</span>
+                <span class="kpi-value" id="kpi-alcance">284.600</span>
+                <span class="kpi-delta up" id="kpi-alcance-delta"><i class="fa-solid fa-arrow-up"></i> 18% vs. mes anterior</span>
+            </div>
+            <div class="kpi-card spotlight">
+                <span class="kpi-label">Impresiones</span>
+                <span class="kpi-value" id="kpi-impresiones">512.300</span>
+                <span class="kpi-delta up" id="kpi-impresiones-delta"><i class="fa-solid fa-arrow-up"></i> 11% vs. mes anterior</span>
+            </div>
+            <div class="kpi-card spotlight">
+                <span class="kpi-label">Nuevos seguidores</span>
+                <span class="kpi-value" id="kpi-seguidores">+3.240</span>
+                <span class="kpi-delta up" id="kpi-seguidores-delta"><i class="fa-solid fa-arrow-up"></i> 24% vs. mes anterior</span>
+            </div>
+            <div class="kpi-card spotlight">
+                <span class="kpi-label">Tasa de interacción</span>
+                <span class="kpi-value" id="kpi-engagement">4,8%</span>
+                <span class="kpi-delta up" id="kpi-engagement-delta"><i class="fa-solid fa-arrow-up"></i> +0,6 pp vs. mes anterior</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="portal-section" data-reveal id="crecimiento">
+        <span class="section-label">03 / CRECIMIENTO</span>
+        <h2 class="section-heading">Alcance semanal</h2>
+        <div class="chart-wrap spotlight">
+            <svg viewBox="0 0 900 260" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fff" stop-opacity="0.18"/>
+                        <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <path class="chart-area" id="chart-area" d=""></path>
+                <path class="chart-line" id="chart-line" d=""></path>
+                <g id="chart-dots"></g>
+            </svg>
+            <div class="chart-labels">
+                <span>SEMANA 1</span><span>SEMANA 2</span><span>SEMANA 3</span><span>SEMANA 4</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="portal-section" data-reveal id="plataformas">
+        <span class="section-label">04 / PLATAFORMAS</span>
+        <h2 class="section-heading">Desglose por red</h2>
+        <div class="platform-grid" id="platform-grid"></div>
+    </section>
+
+    <section class="portal-section" data-reveal id="topcontent">
+        <span class="section-label">05 / TOP CONTENT</span>
+        <h2 class="section-heading">Publicaciones destacadas</h2>
+        <div id="posts-list"></div>
+    </section>
+
+    <section class="portal-section" data-reveal id="informe">
+        <span class="section-label">06 / LECTURA</span>
+        <div class="insights-grid">
+            <h2 class="section-heading" style="margin-bottom:0;">Resumen<br>ejecutivo</h2>
+            <ul class="insights-list" id="insights-list"></ul>
+        </div>
+    </section>
+
+    <section class="portal-section" id="contacto" style="text-align:center; padding: 14vh var(--padding-global) 16vh;">
+        <span class="section-label" style="text-align:center;">07 / SOPORTE</span>
+        <h2 style="font-size: clamp(30px, 7vw, 70px); font-weight: 800; letter-spacing: -0.04em; margin-bottom: 46px; text-transform: uppercase;">¿Dudas sobre<br>tu informe?</h2>
+        <div class="contact-menu" id="contact-menu">
+            <button class="contact-toggle" id="contact-toggle" type="button" aria-expanded="false" aria-controls="contact-panel">
+                <span class="contact-toggle-text">Hablar con el equipo Reach</span>
+                <span class="contact-toggle-meta">Ver opciones</span>
+                <span class="contact-toggle-icon" aria-hidden="true"></span>
+            </button>
+            <div class="contact-panel" id="contact-panel">
+                <div class="contact-panel-inner">
+                    <div class="service-actions">
+                        <a class="service-action" href="https://wa.me/543585188045?text=Hola%20ENVYRA%20REACH%2C%20tengo%20una%20consulta%20sobre%20mi%20informe%20mensual." target="_blank" rel="noopener">WhatsApp</a>
+                        <a class="service-email" href="mailto:hello@envyra.reach?subject=Consulta%20sobre%20informe%20mensual">Email</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="editorial-footer-nav">
+        <div class="left-side">REACH PORTAL</div>
+        <div class="center-brand">REACH©</div>
+        <div class="right-side">BERROTARÁN, ARG</div>
+    </section>
+
+</div>
+
+<script>
+    /* =========================================================
+       RELOJ GMT
+    ========================================================= */
+    function updateClock() {
+        const el = document.getElementById('gmt-time');
+        if (!el) return;
+        const now = new Date();
+        const h = String(now.getUTCHours()).padStart(2, '0');
+        const m = String(now.getUTCMinutes()).padStart(2, '0');
+        el.textContent = `${h}:${m} GMT`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000 * 30);
+
+    /* =========================================================
+       INTRO — presentación con logo + contador (estilo Apple)
+    ========================================================= */
+    const introLoader = document.getElementById('intro-loader');
+    const introFill = document.getElementById('intro-fill');
+    const introPct = document.getElementById('intro-pct');
+    const siteNav = document.getElementById('site-nav');
+
+    (function runIntro() {
+        let pct = 0;
+        const duration = 2800;
+        const start = performance.now();
+        function tick(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 2);
+            pct = Math.floor(eased * 100);
+            introFill.style.width = pct + '%';
+            introPct.textContent = pct + '%';
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            } else {
+                pct = 100;
+                introFill.style.width = '100%';
+                introPct.textContent = '100%';
+                setTimeout(() => {
+                    introLoader.classList.add('loader-hidden');
+                    siteNav.classList.add('is-ready');
+                }, 550);
+            }
+        }
+        requestAnimationFrame(tick);
+    })();
+
+    /* =========================================================
+       SCROLL INERCIAL (mismo motor que el sitio principal:
+       body con altura real + transform lerp en #scroll-content)
+    ========================================================= */
+    const scrollContent = document.getElementById('scroll-content');
+    const scrollProgress = document.getElementById('scroll-progress');
+    let current = 0, target = 0;
+    const ease = 0.085;
+
+    function updateHeight() {
+        document.body.style.height = scrollContent.getBoundingClientRect().height + 'px';
+    }
+
+    function smoothScroll() {
+        target = window.scrollY;
+        current += (target - current) * ease;
+        scrollContent.style.transform = `translate3d(0, ${-current}px, 0)`;
+
+        // barra de progreso
+        const maxScroll = document.body.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(current / maxScroll, 1) : 0;
+        scrollProgress.style.transform = `scaleX(${pct})`;
+
+        // nav con blur al superar el hero
+        if (current > 40) siteNav.classList.add('is-scrolled');
+        else siteNav.classList.remove('is-scrolled');
+
+        requestAnimationFrame(smoothScroll);
+    }
+
+    window.addEventListener('load', () => {
+        updateHeight();
+        requestAnimationFrame(smoothScroll);
+    });
+    window.addEventListener('resize', updateHeight);
+    // recalcular alto cuando cambian los datos (mes) por si el contenido cambia de tamaño
+    const resizeObserver = new ResizeObserver(() => updateHeight());
+    resizeObserver.observe(scrollContent);
+
+    /* =========================================================
+       SCROLL SUAVE EN ANCLAS (nav fijo + sub-nav)
+    ========================================================= */
+    document.querySelectorAll('a[data-anchor]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            const id = link.getAttribute('href');
+            const el = document.querySelector(id);
+            if (!el) return;
+            e.preventDefault();
+            const navOffset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 74;
+            const destination = el.getBoundingClientRect().top + window.scrollY - navOffset - 20;
+            window.scrollTo({ top: destination, behavior: 'smooth' });
+        });
+    });
+
+    /* =========================================================
+       DATASET DEMO (reemplazar con datos reales del cliente)
+    ========================================================= */
+    const DATA = {
+        julio: {
+            label: 'Julio 2026',
+            kpi: {
+                alcance: ['284.600', 18],
+                impresiones: ['512.300', 11],
+                seguidores: ['+3.240', 24],
+                engagement: ['4,8%', '+0,6 pp']
+            },
+            chart: [58, 64, 76, 87],
+            platforms: [
+                { name: 'Instagram', icon: 'fa-brands fa-instagram', total: '18.420', sub: 'seguidores totales', nuevos: '+840', engagement: '5,1%', alcance: '132.400' },
+                { name: 'TikTok', icon: 'fa-brands fa-tiktok', total: '9.860', sub: 'seguidores totales', nuevos: '+1.120', engagement: '7,4%', alcance: '98.200' },
+                { name: 'LinkedIn', icon: 'fa-brands fa-linkedin', total: '4.210', sub: 'seguidores totales', nuevos: '+180', engagement: '2,9%', alcance: '31.600' },
+                { name: 'YouTube', icon: 'fa-brands fa-youtube', total: '2.340', sub: 'suscriptores totales', nuevos: '+95', engagement: '3,6%', alcance: '22.300' }
+            ],
+            posts: [
+                { platform: 'Instagram · Reel', title: 'Detrás de escena — shooting Milton Diesel', alcance: '42.100', inter: '3.180', comentarios: '210' },
+                { platform: 'TikTok · Video', title: '3 errores de branding que arruinan tu marca', alcance: '61.800', inter: '5.420', comentarios: '340' },
+                { platform: 'Instagram · Carrusel', title: 'Antes / después: identidad de marca', alcance: '28.600', inter: '2.050', comentarios: '88' },
+                { platform: 'LinkedIn · Post', title: 'Case study: cómo diseñamos Envyra Pro', alcance: '9.200', inter: '310', comentarios: '42' }
+            ],
+            insights: [
+                { tag: 'Crecimiento', text: 'Julio fue el mes de mayor crecimiento de seguidores en lo que va del año, impulsado principalmente por TikTok.' },
+                { tag: 'Contenido', text: 'Los formatos de video corto (Reels y TikTok) generaron más del 65% del alcance total del mes.' },
+                { tag: 'Oportunidad', text: 'LinkedIn muestra bajo volumen pero alta calidad de audiencia — recomendamos aumentar frecuencia a 2 posts/semana.' }
+            ]
+        },
+        junio: {
+            label: 'Junio 2026',
+            kpi: {
+                alcance: ['241.900', 9],
+                impresiones: ['461.800', 7],
+                seguidores: ['+2.610', 14],
+                engagement: ['4,2%', '+0,3 pp']
+            },
+            chart: [46, 52, 58, 66],
+            platforms: [
+                { name: 'Instagram', icon: 'fa-brands fa-instagram', total: '17.580', sub: 'seguidores totales', nuevos: '+610', engagement: '4,7%', alcance: '109.300' },
+                { name: 'TikTok', icon: 'fa-brands fa-tiktok', total: '8.740', sub: 'seguidores totales', nuevos: '+890', engagement: '6,8%', alcance: '79.400' },
+                { name: 'LinkedIn', icon: 'fa-brands fa-linkedin', total: '4.030', sub: 'seguidores totales', nuevos: '+140', engagement: '2,6%', alcance: '26.100' },
+                { name: 'YouTube', icon: 'fa-brands fa-youtube', total: '2.245', sub: 'suscriptores totales', nuevos: '+70', engagement: '3,2%', alcance: '18.900' }
+            ],
+            posts: [
+                { platform: 'TikTok · Video', title: 'Cómo elegimos la tipografía de una marca', alcance: '49.200', inter: '4.010', comentarios: '265' },
+                { platform: 'Instagram · Reel', title: 'Proceso creativo: campaña Banda de Rock', alcance: '33.700', inter: '2.640', comentarios: '150' },
+                { platform: 'Instagram · Carrusel', title: '5 tendencias de diseño web para 2026', alcance: '21.900', inter: '1.480', comentarios: '61' },
+                { platform: 'LinkedIn · Post', title: 'Por qué la estrategia importa más que el logo', alcance: '7.600', inter: '240', comentarios: '30' }
+            ],
+            insights: [
+                { tag: 'Crecimiento', text: 'Junio consolidó una base estable de seguidores en Instagram, con foco en contenido educativo.' },
+                { tag: 'Contenido', text: 'Los carruseles con storytelling de proceso tuvieron mejor retención que los posts estáticos.' },
+                { tag: 'Oportunidad', text: 'YouTube creció por debajo del resto de las redes — se sugiere iterar sobre duración y miniaturas.' }
+            ]
+        }
+    };
+
+    /* =========================================================
+       COUNT-UP — animación de números (estilo Apple stats)
+    ========================================================= */
+    function parseNumberLike(template) {
+        let str = template.replace('%', '').replace('+', '').trim();
+        str = str.replace(/\./g, '');
+        str = str.replace(',', '.');
+        return parseFloat(str);
+    }
+
+    function formatNumberLike(value, template) {
+        const hasPercent = template.includes('%');
+        const hasComma = template.includes(',');
+        const sign = template.trim().startsWith('+') ? '+' : '';
+        let formatted;
+        if (hasComma) {
+            formatted = value.toFixed(1).replace('.', ',');
+        } else {
+            formatted = Math.round(value).toLocaleString('es-AR');
+        }
+        return sign + formatted + (hasPercent ? '%' : '');
+    }
+
+    function animateValue(el) {
+        const template = el.textContent.trim();
+        const targetVal = parseNumberLike(template);
+        if (isNaN(targetVal)) return;
+        const duration = 1100;
+        let startTime = null;
+        function step(ts) {
+            if (!startTime) startTime = ts;
+            const progress = Math.min((ts - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = formatNumberLike(targetVal * eased, template);
+            if (progress < 1) requestAnimationFrame(step);
+            else el.textContent = template;
+        }
+        requestAnimationFrame(step);
+    }
+
+    function animateNumbersIn(scope) {
+        scope.querySelectorAll('.kpi-value, .platform-tile h3').forEach(animateValue);
+    }
+
+    /* =========================================================
+       RENDER DE MES
+    ========================================================= */
+    function renderMonth(key) {
+        const d = DATA[key];
+        if (!d) return;
+
+        document.getElementById('hero-period').textContent = d.label;
+
+        document.getElementById('kpi-alcance').textContent = d.kpi.alcance[0];
+        document.getElementById('kpi-alcance-delta').innerHTML = `<i class="fa-solid fa-arrow-up"></i> ${d.kpi.alcance[1]}% vs. mes anterior`;
+        document.getElementById('kpi-impresiones').textContent = d.kpi.impresiones[0];
+        document.getElementById('kpi-impresiones-delta').innerHTML = `<i class="fa-solid fa-arrow-up"></i> ${d.kpi.impresiones[1]}% vs. mes anterior`;
+        document.getElementById('kpi-seguidores').textContent = d.kpi.seguidores[0];
+        document.getElementById('kpi-seguidores-delta').innerHTML = `<i class="fa-solid fa-arrow-up"></i> ${d.kpi.seguidores[1]}% vs. mes anterior`;
+        document.getElementById('kpi-engagement').textContent = d.kpi.engagement[0];
+        document.getElementById('kpi-engagement-delta').innerHTML = `<i class="fa-solid fa-arrow-up"></i> ${d.kpi.engagement[1]} vs. mes anterior`;
+
+        const vals = d.chart;
+        const w = 900, h = 260, pad = 20;
+        const max = Math.max(...vals) + 15;
+        const min = Math.min(...vals) - 15;
+        const stepX = (w - pad * 2) / (vals.length - 1);
+        const pts = vals.map((v, i) => {
+            const x = pad + stepX * i;
+            const y = h - pad - ((v - min) / (max - min)) * (h - pad * 2);
+            return [x, y];
+        });
+        const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0] + ',' + p[1]).join(' ');
+        const areaPath = linePath + ` L${pts[pts.length - 1][0]},${h} L${pts[0][0]},${h} Z`;
+        document.getElementById('chart-line').setAttribute('d', linePath);
+        document.getElementById('chart-area').setAttribute('d', areaPath);
+        document.getElementById('chart-dots').innerHTML = pts.map(p => `<circle class="chart-dot" cx="${p[0]}" cy="${p[1]}" r="4"></circle>`).join('');
+
+        document.getElementById('platform-grid').innerHTML = d.platforms.map(p => `
+            <div class="platform-tile spotlight">
+                <div class="platform-icon-row">
+                    <i class="${p.icon}"></i>
+                    <span>${p.nuevos} este mes</span>
+                </div>
+                <h3>${p.total}</h3>
+                <p class="platform-sub">${p.sub} · ${p.name}</p>
+                <div class="platform-metric-row"><span>Alcance del mes</span><b>${p.alcance}</b></div>
+                <div class="platform-metric-row"><span>Interacción</span><b>${p.engagement}</b></div>
+            </div>
+        `).join('');
+
+        document.getElementById('posts-list').innerHTML = d.posts.map((post, i) => `
+            <div class="post-row spotlight">
+                <span class="post-rank">0${i + 1}</span>
+                <div class="post-info">
+                    <span class="post-platform">${post.platform}</span>
+                    <h4>${post.title}</h4>
+                </div>
+                <div class="post-stats">
+                    <div>Alcance<b>${post.alcance}</b></div>
+                    <div>Interacción<b>${post.inter}</b></div>
+                    <div>Comentarios<b>${post.comentarios}</b></div>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('insights-list').innerHTML = d.insights.map(item => `
+            <li><span>${item.tag}</span>${item.text}</li>
+        `).join('');
+
+        bindSpotlights();
+
+        // recontar números en las secciones ya visibles
+        document.querySelectorAll('.portal-section.is-visible').forEach(animateNumbersIn);
+    }
+
+    document.querySelectorAll('.month-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.month-choice').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            renderMonth(btn.dataset.month);
+        });
+    });
+
+    renderMonth('julio');
+
+    /* =========================================================
+       REVEAL ON SCROLL + primer count-up
+    ========================================================= */
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                animateNumbersIn(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.2 });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* =========================================================
+       SPOTLIGHT — glow que sigue el cursor en las cards
+    ========================================================= */
+    function bindSpotlights() {
+        document.querySelectorAll('.spotlight').forEach(el => {
+            if (el.dataset.spotlightBound) return;
+            el.dataset.spotlightBound = 'true';
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                el.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                el.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            });
+        });
+    }
+    bindSpotlights();
+
+    /* =========================================================
+       BOTONES MAGNÉTICOS — sutil atracción hacia el cursor
+    ========================================================= */
+    function bindMagnetic(selector, strength) {
+        document.querySelectorAll(selector).forEach(el => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const relX = e.clientX - rect.left - rect.width / 2;
+                const relY = e.clientY - rect.top - rect.height / 2;
+                el.style.transform = `translate(${relX * strength}px, ${relY * strength}px)`;
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'translate(0, 0)';
+            });
+        });
+    }
+    bindMagnetic('.month-choice', 0.18);
+    bindMagnetic('.service-action, .service-email', 0.12);
+
+    /* =========================================================
+       CONTACT ACCORDION
+    ========================================================= */
+    const contactMenu = document.getElementById('contact-menu');
+    const contactToggle = document.getElementById('contact-toggle');
+    const contactToggleMeta = contactToggle ? contactToggle.querySelector('.contact-toggle-meta') : null;
+    if (contactToggle) {
+        contactToggle.addEventListener('click', () => {
+            const isOpen = contactMenu.classList.toggle('is-open');
+            contactToggle.setAttribute('aria-expanded', String(isOpen));
+            if (contactToggleMeta) contactToggleMeta.textContent = isOpen ? 'Cerrar' : 'Ver opciones';
+            requestAnimationFrame(updateHeight);
+            setTimeout(updateHeight, 800);
+        });
+    }
+</script>
+</body>
+</html>
